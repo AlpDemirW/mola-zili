@@ -1,0 +1,10 @@
+{
+  "name": "mola-zili",
+  "productName": "Mola Zili",
+  "version": "1.1.0",
+  "description": "Arkadaşını molaya çağır: ekranında cam kırılır.",
+  "main": "main.js",
+  "author": "Alp",
+  "license": "UNLICENSED",
+  "private": true
+}

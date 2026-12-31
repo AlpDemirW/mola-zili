@@ -1,0 +1,26 @@
+name: Paketle ve yayınla
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'paketle.js', 'package.json', 'package-lock.json', '.github/workflows/yayinla.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  paketle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node paketle.js
+      - name: Sürümü yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SURUM="v$(node -p "require('./app/package.json').version")-${GITHUB_RUN_NUMBER}"
+          gh release create "$SURUM" dist/*.zip --title "Mola Zili $SURUM" --latest \
+            --notes "Kurmak ya da güncellemek için README'deki tek satırlık komutu çalıştır."

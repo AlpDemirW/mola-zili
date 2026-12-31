@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>Mola</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; user-select: none; }
+  #kart { position: absolute; inset: 6px; border-radius: 18px; background: #10131f; color: #fff; border: 2px solid #ffd23a; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); padding: 14px 16px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 10px; animation: gel .28s cubic-bezier(.2, .9, .3, 1.3); }
+  #kart.hata { border-color: #ff5a5f; }
+  @keyframes gel { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  #ust { display: flex; align-items: center; gap: 12px; }
+  #rozet { flex: none; width: 44px; height: 44px; border-radius: 12px; background: #ffd23a; color: #10131f; display: grid; place-items: center; font-weight: 900; font-size: 22px; }
+  .hata #rozet { background: #ff5a5f; color: #fff; }
+  #baslik { font-weight: 800; font-size: 17px; line-height: 1.2; }
+  #alt { font-size: 13px; color: #b8bfd6; margin-top: 2px; }
+  #dugmeler { display: flex; gap: 8px; }
+  button { flex: 1; border: 0; border-radius: 12px; padding: 11px 6px; font: 700 14px system-ui, sans-serif; cursor: pointer; background: #262b40; color: #fff; }
+  button:hover { filter: brightness(1.15); }
+  button.ana { background: #4bd24a; color: #062b0a; }
+  #kapat { position: absolute; top: 8px; right: 10px; width: 24px; height: 24px; flex: none; padding: 0; border-radius: 50%; background: transparent; color: #8a92ad; font-size: 16px; }
+</style>
+</head>
+<body>
+<div id="kart">
+  <button id="kapat" title="Kapat" aria-label="Kapat">×</button>
+  <div id="ust"><div id="rozet">M</div><div><div id="baslik"></div><div id="alt"></div></div></div>
+  <div id="dugmeler" hidden></div>
+</div>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+let ses = null;
+function ding(notalar) {
+  try {
+    ses = ses || new AudioContext();
+    notalar.forEach(([f, b]) => {
+      const t = ses.currentTime + b, o = ses.createOscillator(), k = ses.createGain();
+      o.type = 'triangle'; o.frequency.value = f;
+      k.gain.setValueAtTime(0, t); k.gain.linearRampToValueAtTime(0.14, t + 0.01); k.gain.exponentialRampToValueAtTime(0.0008, t + 0.4);
+      o.connect(k).connect(ses.destination); o.start(t); o.stop(t + 0.45);
+    });
+  } catch (_) {}
+}
+function goster(v) {
+  const kart = $('kart'), d = $('dugmeler');
+  kart.className = v.tip === 'hata' ? 'hata' : '';
+  kart.style.animation = 'none'; void kart.offsetWidth; kart.style.animation = '';
+  d.hidden = true; d.textContent = '';
+  if (v.tip === 'cagri') {
+    $('rozet').textContent = 'M';
+    $('baslik').textContent = v.ad + ' molaya çağırıyor';
+    $('alt').textContent = 'Cevabın ona bildirim olarak gider';
+    (v.cevaplar || []).forEach((metin, i) => {
+      const b = document.createElement('button');
+      b.textContent = metin; if (i === 0) b.className = 'ana';
+      b.onclick = () => window.mola.gonder('kart:cevap', { kime: v.kime, metin });
+      d.appendChild(b);
+    });
+    d.hidden = false;
+  } else if (v.tip === 'bilgi') {
+    $('rozet').textContent = (v.ad || '?').slice(0, 1).toUpperCase();
+    $('baslik').textContent = v.ad + ': ' + v.metin;
+    $('alt').textContent = 'Mola çağrına cevap geldi';
+    if (v.sesli) ding([[784, 0], [1047, 0.12]]);
+  } else if (v.tip === 'gitti') {
+    $('rozet').textContent = '✓';
+    $('baslik').textContent = v.metin;
+    $('alt').textContent = 'Karşı tarafın ekranında efekt oynuyor';
+  } else {
+    $('rozet').textContent = '!';
+    $('baslik').textContent = v.metin || 'Bir sorun oldu';
+    $('alt').textContent = '';
+  }
+}
+$('kapat').onclick = () => window.mola.gonder('kart:kapat');
+if (window.mola) window.mola.on('kart', goster);
+window.__goster = goster;
+</script>
+</body>
+</html>

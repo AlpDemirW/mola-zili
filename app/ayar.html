@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>Mola Zili</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 22px 24px; overflow: hidden; background: #10131f; color: #fff; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1 { margin: 0; font-size: 24px; font-weight: 900; color: #ffd23a; letter-spacing: -.01em; }
+  #durum { font-size: 13px; color: #b8bfd6; margin: 2px 0 18px; }
+  #durum b { color: #4bd24a; } #durum b.yok { color: #ff8a8d; }
+  label { display: block; font-weight: 700; font-size: 13px; margin: 14px 0 6px; }
+  .ipucu { font-weight: 400; color: #9aa3c0; font-size: 12px; margin-top: 5px; }
+  input[type=text], select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #353b57; background: #1b2034; color: #fff; font: inherit; }
+  input[type=text]:focus, select:focus { outline: 2px solid #ffd23a; outline-offset: 1px; }
+  .sira { display: flex; gap: 8px; }
+  .sira input { flex: 1; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  button { border: 0; border-radius: 10px; padding: 10px 14px; font: 700 13px system-ui, sans-serif; cursor: pointer; background: #262b40; color: #fff; white-space: nowrap; }
+  button:hover { filter: brightness(1.15); }
+  button.ana { background: #ffd23a; color: #10131f; }
+  button.yesil { background: #4bd24a; color: #062b0a; }
+  .onay { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-weight: 600; }
+  .alt { display: flex; gap: 8px; margin-top: 22px; }
+  .alt button { flex: 1; padding: 12px; font-size: 14px; }
+  #mesaj { min-height: 20px; margin-top: 12px; font-size: 13px; color: #4bd24a; }
+  #mesaj.hata { color: #ff8a8d; }
+</style>
+</head>
+<body>
+<h1>Mola Zili</h1>
+<div id="durum">Yerel ağ: <b id="yerel">…</b> &nbsp; İnternet: <b id="bag">…</b></div>
+
+<label for="ad">Adın</label>
+<input type="text" id="ad" maxlength="24" autocomplete="off">
+
+<label for="kanal">Kanal kodu</label>
+<div class="sira"><input type="text" id="kanal" maxlength="64" autocomplete="off" spellcheck="false"><button id="kopya">Kopyala</button><button id="yeni">Yeni</button></div>
+<div class="ipucu">Arkadaşın da kendi bilgisayarında aynı kodu yazmalı. Aynı ağdaysanız çağrı doğrudan gider, değilseniz internet üzerinden. Kodu bilen herkes çağrı gönderebilir, o yüzden başkasıyla paylaşma.</div>
+
+<label for="efekt">Kısayolla gönderilen efekt</label>
+<select id="efekt"></select>
+
+<div class="ipucu" id="izin" hidden>Gerçek cam ve yürüyen fincan, ekranın görüntüsünü alıp onu kırar ya da iter. Bunun için Mac'te Ekran Kaydı izni gerekir; izin yokken saydam sürümleri oynar. <a href="#" id="izinver" style="color:#ffd23a">İzin ayarını aç</a></div>
+
+<label for="kisayol">Mola çağırma kısayolu</label>
+<select id="kisayol"></select>
+
+<div class="onay"><input type="checkbox" id="acilista"><label for="acilista" style="margin:0">Bilgisayar açılınca kendiliğinden başlasın</label></div>
+
+<div id="mesaj" role="status"></div>
+<div class="alt"><button id="dene">Kendi ekranımda dene</button><button id="yolla" class="yesil">Mola çağır</button><button id="kaydet" class="ana">Kaydet</button></div>
+<div class="ipucu" style="margin-top:14px">Uygulama pencere kapalıyken de çalışır. Simgesi <span id="yer"></span> durur; oradan çağrı gönderebilir, rahatsız etme modunu açabilirsin.</div>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+function mesaj(m, hata) { $('mesaj').textContent = m || ''; $('mesaj').className = hata ? 'hata' : ''; }
+function bag(b, y) { $('bag').textContent = b ? 'bağlı' : 'yok'; $('bag').className = b ? '' : 'yok'; $('yerel').textContent = y ? 'açık' : 'kapalı'; $('yerel').className = y ? '' : 'yok'; }
+function kisayolAdi(k, mac) { return k.replace('CommandOrControl', mac ? 'Cmd' : 'Ctrl').replace(/\+/g, ' + '); }
+async function yukle() {
+  const v = await window.mola.cagir('ayar:al');
+  $('ad').value = v.ayar.ad; $('kanal').value = v.ayar.kanal; $('acilista').checked = v.ayar.acilista;
+  for (const [k, ad] of Object.entries(v.efektler)) $('efekt').add(new Option(ad, k, false, k === v.ayar.efekt));
+  for (const k of v.kisayollar) $('kisayol').add(new Option(kisayolAdi(k, v.mac), k, false, k === v.ayar.kisayol));
+  $('yer').textContent = v.mac ? 'ekranın üstündeki menü çubuğunda (fincan)' : 'sağ alttaki sistem tepsisinde (fincan)';
+  $('izin').hidden = v.ekranIzni; $('izinver').onclick = (e) => { e.preventDefault(); window.mola.gonder('izin'); };
+  bag(v.bagli, v.yerel);
+}
+async function kaydet() {
+  const s = await window.mola.cagir('ayar:kaydet', { ad: $('ad').value, kanal: $('kanal').value, efekt: $('efekt').value, kisayol: $('kisayol').value, acilista: $('acilista').checked });
+  if (!s.tamam) { mesaj(s.hata, true); return false; }
+  mesaj(s.uyari || 'Kaydedildi.', !!s.uyari); return true;
+}
+$('kaydet').onclick = kaydet;
+$('dene').onclick = () => window.mola.gonder('dene', $('efekt').value);
+$('yolla').onclick = async () => { if (await kaydet()) window.mola.gonder('yolla', $('efekt').value); };
+$('yeni').onclick = async () => { $('kanal').value = await window.mola.cagir('ayar:yenikod'); mesaj('Yeni kod üretildi. Kaydet ve arkadaşına gönder.'); };
+$('kopya').onclick = async () => { try { await navigator.clipboard.writeText($('kanal').value); mesaj('Kod kopyalandı.'); } catch (_) { $('kanal').select(); mesaj('Kodu seçtim, Cmd/Ctrl + C ile kopyala.'); } };
+window.mola.on('ayar:durum', (d) => bag(d.bagli, d.yerel));
+yukle();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "mola-zili-depo",
+  "private": true,
+  "description": "Mola Zili: arkadaşını molaya çağır, ekranında cam kırılsın. Mac ve Windows.",
+  "scripts": {
+    "start": "electron app",
+    "paketle": "node paketle.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.8.3"
+  }
+}
