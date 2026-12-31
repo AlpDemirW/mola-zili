@@ -1,9 +1,9 @@
 # Mola Zili: Windows'a kurar ya da günceller.
-#   irm https://raw.githubusercontent.com/GITHUB_KULLANICI/mola-zili/main/kur.ps1 | iex
+#   irm https://raw.githubusercontent.com/AlpDemirW/mola-zili/main/kur.ps1 | iex
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$depo = if ($env:MOLA_DEPO) { $env:MOLA_DEPO } else { 'GITHUB_KULLANICI/mola-zili' }
+$depo = if ($env:MOLA_DEPO) { $env:MOLA_DEPO } else { 'AlpDemirW/mola-zili' }
 $hedef = Join-Path $env:LOCALAPPDATA 'MolaZili'
 $zip = Join-Path $env:TEMP 'MolaZili.zip'
 Write-Host 'Mola Zili indiriliyor...'

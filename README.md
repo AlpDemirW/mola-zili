@@ -7,13 +7,13 @@ Arkadaşını molaya çağır: tuşa basarsın, onun ekranında cam kırılır. 
 **Mac** (Terminal'e yapıştır):
 
 ```
-curl -fsSL https://raw.githubusercontent.com/GITHUB_KULLANICI/mola-zili/main/kur.sh | bash
+curl -fsSL https://raw.githubusercontent.com/AlpDemirW/mola-zili/main/kur.sh | bash
 ```
 
 **Windows** (PowerShell'e yapıştır):
 
 ```
-irm https://raw.githubusercontent.com/GITHUB_KULLANICI/mola-zili/main/kur.ps1 | iex
+irm https://raw.githubusercontent.com/AlpDemirW/mola-zili/main/kur.ps1 | iex
 ```
 
 Güncellemek için aynı komutu yeniden çalıştır. Ayarların ve kanal kodun yerinde kalır.
@@ -45,5 +45,5 @@ npm run paketle    # dist/ altına Mac ve Windows zip'lerini üretir
 
 ## Kaldırma
 
-Mac: `curl -fsSL https://raw.githubusercontent.com/GITHUB_KULLANICI/mola-zili/main/kaldir.sh | bash`
-Windows: `irm https://raw.githubusercontent.com/GITHUB_KULLANICI/mola-zili/main/kaldir.ps1 | iex`
+Mac: `curl -fsSL https://raw.githubusercontent.com/AlpDemirW/mola-zili/main/kaldir.sh | bash`
+Windows: `irm https://raw.githubusercontent.com/AlpDemirW/mola-zili/main/kaldir.ps1 | iex`

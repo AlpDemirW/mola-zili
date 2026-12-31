@@ -1,8 +1,8 @@
 #!/bin/bash
 # Mola Zili: Mac'e kurar ya da günceller.
-#   curl -fsSL https://raw.githubusercontent.com/GITHUB_KULLANICI/mola-zili/main/kur.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/AlpDemirW/mola-zili/main/kur.sh | bash
 set -e
-DEPO="${MOLA_DEPO:-GITHUB_KULLANICI/mola-zili}"
+DEPO="${MOLA_DEPO:-AlpDemirW/mola-zili}"
 case "$(uname -m)" in arm64) MIMARI=arm64 ;; *) MIMARI=x64 ;; esac
 GECICI="$(mktemp -d)"
 trap 'rm -rf "$GECICI"' EXIT
